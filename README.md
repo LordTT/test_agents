@@ -9,6 +9,7 @@ A Python SDK for building and deploying AI agents with OpenHands capabilities.
 - Support for various AI models
 - Extensible architecture
 - Comprehensive documentation
+- Web-based user interface
 
 ## Installation
 
@@ -30,6 +31,59 @@ agent = create_agent({
 # Execute a task
 result = agent.execute("Process user request")
 print(result)
+```
+
+## Web UI Usage
+
+To run the web interface:
+
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. Run the web server:
+   ```bash
+   python app.py
+   ```
+
+3. Open your browser and navigate to `http://localhost:5000`
+
+The web interface allows you to:
+- Create agents with custom configurations (name, model, max_tokens, etc.)
+- Execute tasks on agents
+- View agent status and results
+- Manage multiple agents simultaneously
+
+### Web UI Features
+
+The interface provides a user-friendly form for:
+- Agent configuration with customizable parameters
+- Task input field for executing operations
+- Real-time results display
+- Agent status monitoring
+
+### API Endpoints
+
+The web UI communicates with the following API endpoints:
+
+- `POST /api/agents` - Create a new agent with configuration
+- `GET /api/agents` - Retrieve list of all agents
+- `POST /api/agents/{agent_id}/execute` - Execute a task on a specific agent
+- `GET /api/agents/{agent_id}` - Get status of a specific agent
+- `GET /api/health` - Health check endpoint
+
+Example API usage:
+```bash
+# Create an agent
+curl -X POST http://localhost:5000/api/agents \
+  -H "Content-Type: application/json" \
+  -d '{"config": {"name": "TestAgent", "model": "gpt-4"}}'
+
+# Execute a task
+curl -X POST http://localhost:5000/api/agents/agent_1/execute \
+  -H "Content-Type: application/json" \
+  -d '{"task": "Process user request"}'
 ```
 
 ## Core Components
@@ -103,12 +157,15 @@ print(status)
 ```
 openhands-sdk/
 ├── agent.py          # Core agent implementation
+├── app.py            # Web UI application
 ├── main.py           # Main entry point and demo
 ├── run_demo.py       # Script to run the demo
 ├── test_agent.py     # Unit tests for agent functionality
 ├── openhands.py      # Package initialization
 ├── setup.py          # Package setup configuration
 ├── requirements.txt  # Package dependencies
+├── templates/        # HTML templates for web UI
+├── static/           # CSS and JavaScript for web UI
 └── README.md         # This documentation file
 ```
 
