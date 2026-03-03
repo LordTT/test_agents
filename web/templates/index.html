@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}OpenHands SDK - Home{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>OpenHands Agent Interface</h2>
+    
+    <div class="agent-config">
+        <h3>Configure Agent</h3>
+        <form id="agent-form">
+            <div>
+                <label for="agent-name">Agent Name:</label>
+                <input type="text" id="agent-name" name="name" placeholder="Enter agent name">
+            </div>
+            <div>
+                <label for="agent-model">Model:</label>
+                <select id="agent-model" name="model">
+                    <option value="gpt-4">GPT-4</option>
+                    <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                    <option value="claude-2">Claude 2</option>
+                </select>
+            </div>
+            <button type="submit">Create Agent</button>
+        </form>
+    </div>
+    
+    <div class="agent-execution">
+        <h3>Execute Task</h3>
+        <form id="task-form">
+            <div>
+                <label for="task-input">Task:</label>
+                <textarea id="task-input" name="task" placeholder="Enter task to execute"></textarea>
+            </div>
+            <div>
+                <label for="agent-id">Agent ID:</label>
+                <input type="text" id="agent-id" name="agent_id" placeholder="Enter agent ID to execute task">
+            </div>
+            <button type="submit">Execute Task</button>
+        </form>
+        
+        <div id="result-output">
+            <h4>Results:</h4>
+            <pre id="result-pre"></pre>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const agentForm = document.getElementById('agent-form');
+    const taskForm = document.getElementById('task-form');
+    const resultPre = document.getElementById('result-pre');
+    
+    // Store the agent ID for later use
+    let currentAgentId = null;
+    
+    agentForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(agentForm);
+        const agentConfig = {
+            name: formData.get('name') || 'OpenHandsAgent',
+            model: formData.get('model') || 'gpt-4'
+        };
+        
+        try {
+            const response = await fetch('/api/agent', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ config: agentConfig })
+            });
+            
+            const data = await response.json();
+            console.log('Agent created:', data);
+            alert(`Agent "${data.agent_name}" created successfully with ID: ${data.agent_id}`);
+            currentAgentId = data.agent_id;
+        } catch (error) {
+            console.error('Error creating agent:', error);
+            alert('Error creating agent');
+        }
+    });
+    
+    taskForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const taskInput = document.getElementById('task-input');
+        const agentIdInput = document.getElementById('agent-id');
+        const task = taskInput.value.trim();
+        const agentId = agentIdInput.value.trim();
+        
+        if (!task) {
+            alert('Please enter a task');
+            return;
+        }
+        
+        if (!agentId && !currentAgentId) {
+            alert('Please enter an agent ID or create an agent first');
+            return;
+        }
+        
+        const finalAgentId = agentId || currentAgentId;
+        
+        try {
+            const response = await fetch(`/api/agent/${finalAgentId}/execute`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ task: task })
+            });
+            
+            const data = await response.json();
+            if (response.ok) {
+                resultPre.textContent = JSON.stringify(data.result, null, 2);
+            } else {
+                resultPre.textContent = `Error: ${data.message || 'Failed to execute task'}`;
+            }
+        } catch (error) {
+            console.error('Error executing task:', error);
+            resultPre.textContent = 'Error executing task';
+        }
+    });
+});
+</script>
+{% endblock %}

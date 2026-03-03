@@ -1,0 +1,41 @@
+"""
+Flask web application for OpenHands SDK
+"""
+
+from flask import Flask, render_template, jsonify, request
+from agent import create_agent
+
+app = Flask(__name__)
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/api/agent', methods=['POST'])
+def create_agent_api():
+    data = request.get_json()
+    agent_config = data.get('config', {})
+    agent = create_agent(agent_config)
+    return jsonify({
+        'status': 'success',
+        'agent_id': id(agent),
+        'agent_name': agent.name
+    })
+
+@app.route('/api/agent/<agent_id>/execute', methods=['POST'])
+def execute_task(agent_id):
+    data = request.get_json()
+    task = data.get('task', '')
+    
+    # In a real implementation, we'd retrieve the agent by ID
+    # For now, we'll create a new agent for demonstration
+    agent = create_agent()
+    result = agent.execute(task)
+    
+    return jsonify({
+        'status': 'success',
+        'result': result
+    })
+
+if __name__ == '__main__':
+    app.run(debug=True)

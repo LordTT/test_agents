@@ -109,9 +109,91 @@ openhands-sdk/
 ├── openhands.py      # Package initialization
 ├── setup.py          # Package setup configuration
 ├── requirements.txt  # Package dependencies
+├── main_web.py       # Web application entry point
+├── run_web.py        # Script to run the web application
+├── web/              # Web application structure
+│   ├── __init__.py   # Python package marker
+│   ├── app.py        # Flask application
+│   └── api.py        # API endpoints
+├── templates/        # HTML templates
+│   ├── base.html     # Base template
+│   └── index.html    # Main page template
+├── static/           # Static assets
+│   ├── style.css     # CSS styling
+│   └── script.js     # JavaScript functionality
 └── README.md         # This documentation file
 ```
 
 ## License
 
 MIT
+
+## Running the Web UI
+
+To run the OpenHands SDK web interface:
+
+1. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. Run the web application:
+   ```bash
+   python run_web.py
+   ```
+
+3. Visit `http://localhost:5000` in your browser to use the web interface.
+
+## Web API Endpoints
+
+The OpenHands SDK provides a RESTful API for agent interaction:
+
+### Create Agent
+`POST /api/agent`
+
+Create a new agent with the specified configuration.
+
+**Request Body:**
+```json
+{
+  "config": {
+    "name": "string",
+    "model": "string",
+    "max_tokens": "integer"
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "status": "success",
+  "agent_id": "integer",
+  "agent_name": "string"
+}
+```
+
+### Execute Task
+`POST /api/agent/{agent_id}/execute`
+
+Execute a task with the specified agent.
+
+**Request Body:**
+```json
+{
+  "task": "string"
+}
+```
+
+**Response:**
+```json
+{
+  "status": "success",
+  "result": {
+    "task": "string",
+    "status": "completed",
+    "result": "string",
+    "agent": "string"
+  }
+}
+```
