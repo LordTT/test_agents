@@ -3,24 +3,317 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OpenHands Demo</title>
+    <title>OpenHands Agent UI</title>
     <style>
-        body {
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: Arial, sans-serif;
         }
-        .centered-text {
-            font-size: 2em;
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
             color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            opacity: 0.8;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .results {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .output {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .agent-config {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        @media (max-width: 600px) {
+            .agent-config {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 20px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="centered-text">hello_world</div>
+    <div class="container">
+        <header>
+            <h1>OpenHands Agent</h1>
+            <p class="subtitle">Web Interface for AI Agent Management</p>
+        </header>
+        
+        <div class="content">
+            <!-- Agent Configuration Section -->
+            <div class="section">
+                <h2>Agent Configuration</h2>
+                <div class="agent-config">
+                    <div class="form-group">
+                        <label for="agentName">Agent Name:</label>
+                        <input type="text" id="agentName" value="OpenHandsAgent">
+                    </div>
+                    <div class="form-group">
+                        <label for="agentModel">Model:</label>
+                        <select id="agentModel">
+                            <option value="gpt-4">GPT-4</option>
+                            <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                            <option value="claude-2">Claude 2</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="maxTokens">Max Tokens:</label>
+                    <input type="number" id="maxTokens" value="1000">
+                </div>
+                <button id="configureBtn">Configure Agent</button>
+            </div>
+            
+            <!-- Task Execution Section -->
+            <div class="section">
+                <h2>Execute Task</h2>
+                <div class="form-group">
+                    <label for="taskInput">Task Description:</label>
+                    <textarea id="taskInput" rows="3" placeholder="Enter a task for the agent to execute..."></textarea>
+                </div>
+                <button id="executeBtn">Execute Task</button>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="section">
+                <h2>Results</h2>
+                <div id="resultsContainer">
+                    <div class="results">
+                        <p><strong>Agent Status:</strong> <span id="agentStatus" class="status status-inactive">Inactive</span></p>
+                        <p><strong>Agent Info:</strong> <span id="agentInfo">Not configured</span></p>
+                        <div id="outputArea" class="output"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const agentNameInput = document.getElementById('agentName');
+        const agentModelSelect = document.getElementById('agentModel');
+        const maxTokensInput = document.getElementById('maxTokens');
+        const configureBtn = document.getElementById('configureBtn');
+        const taskInput = document.getElementById('taskInput');
+        const executeBtn = document.getElementById('executeBtn');
+        const agentStatus = document.getElementById('agentStatus');
+        const agentInfo = document.getElementById('agentInfo');
+        const outputArea = document.getElementById('outputArea');
+        
+        // Agent state
+        let currentAgent = null;
+        
+        // Configure agent button click handler
+        configureBtn.addEventListener('click', async () => {
+            const name = agentNameInput.value || 'OpenHandsAgent';
+            const model = agentModelSelect.value;
+            const maxTokens = parseInt(maxTokensInput.value) || 1000;
+            
+            try {
+                // Send configuration to backend
+                const response = await fetch('/configure', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        model: model,
+                        maxTokens: maxTokens
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    currentAgent = {
+                        name: name,
+                        model: model,
+                        maxTokens: maxTokens,
+                        status: 'active'
+                    };
+                    
+                    updateAgentDisplay();
+                    outputArea.textContent = `Agent configured successfully!\nName: ${name}\nModel: ${model}\nMax Tokens: ${maxTokens}`;
+                } else {
+                    outputArea.textContent = `Error configuring agent: ${result.error || 'Unknown error'}`;
+                }
+            } catch (error) {
+                outputArea.textContent = `Error configuring agent: ${error.message}`;
+            }
+        });
+        
+        // Execute task button click handler
+        executeBtn.addEventListener('click', async () => {
+            const task = taskInput.value.trim();
+            
+            if (!currentAgent) {
+                outputArea.textContent = 'Please configure an agent first!';
+                return;
+            }
+            
+            if (!task) {
+                outputArea.textContent = 'Please enter a task to execute!';
+                return;
+            }
+            
+            try {
+                // Send task to backend for execution
+                const response = await fetch('/execute', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        task: task
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    outputArea.textContent = `Task executed successfully!\n\n`;
+                    outputArea.textContent += `Task: ${task}\n`;
+                    outputArea.textContent += `Agent: ${currentAgent.name}\n`;
+                    outputArea.textContent += `Model: ${currentAgent.model}\n`;
+                    outputArea.textContent += `Status: ${currentAgent.status}\n`;
+                    outputArea.textContent += `Result: ${result.result}\n`;
+                } else {
+                    outputArea.textContent = `Error executing task: ${result.error || 'Unknown error'}`;
+                }
+            } catch (error) {
+                outputArea.textContent = `Error executing task: ${error.message}`;
+            }
+        });
+        
+        // Update agent display
+        function updateAgentDisplay() {
+            if (currentAgent) {
+                agentStatus.textContent = 'Active';
+                agentStatus.className = 'status status-active';
+                agentInfo.textContent = `${currentAgent.name} (${currentAgent.model})`;
+            } else {
+                agentStatus.textContent = 'Inactive';
+                agentStatus.className = 'status status-inactive';
+                agentInfo.textContent = 'Not configured';
+            }
+        }
+        
+        // Initialize
+        updateAgentDisplay();
+    </script>
 </body>
 </html>

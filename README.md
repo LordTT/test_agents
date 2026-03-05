@@ -9,6 +9,7 @@ A Python SDK for building and deploying AI agents with OpenHands capabilities.
 - Support for various AI models
 - Extensible architecture
 - Comprehensive documentation
+- Web-based user interface
 
 ## Installation
 
@@ -31,6 +32,21 @@ agent = create_agent({
 result = agent.execute("Process user request")
 print(result)
 ```
+
+## Web UI Usage
+
+To use the web interface:
+
+1. Start the web server:
+   ```bash
+   python server.py
+   ```
+
+2. Open your browser and navigate to `http://localhost:8000`
+
+3. Configure your agent using the form
+4. Enter a task in the text area
+5. Click "Execute Task" to run it
 
 ## Core Components
 
@@ -106,6 +122,8 @@ openhands-sdk/
 ├── main.py           # Main entry point and demo
 ├── run_demo.py       # Script to run the demo
 ├── test_agent.py     # Unit tests for agent functionality
+├── server.py         # Web server for UI
+├── index.html        # Web user interface
 ├── openhands.py      # Package initialization
 ├── setup.py          # Package setup configuration
 ├── requirements.txt  # Package dependencies
