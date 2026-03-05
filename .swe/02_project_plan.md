@@ -1,27 +1,58 @@
-# Project Plan: Minimal Static Webpage
+# OpenHands SDK - UI Implementation Plan
 
 ## Architecture/Approach Summary
-Create a single HTML file that displays "hello_world" centered both horizontally and vertically using pure HTML and CSS. The solution will use CSS flexbox for centering, ensuring cross-browser compatibility while maintaining simplicity.
+
+The goal is to add a user interface to the OpenHands SDK that allows users to interact with the agent system through a web-based interface. The UI will enable users to configure agent settings, submit tasks for execution, view results, and monitor agent status.
+
+The approach involves:
+1. Enhancing the existing index.html with a proper UI layout
+2. Adding JavaScript functionality to handle user interactions
+3. Creating a simple web server to serve the UI
+4. Implementing communication between the frontend and backend agent system
 
 ## Code Organization
-The implementation will consist of a single file:
-- `index.html`: Contains the complete HTML structure with embedded CSS for centering
+
+The implementation will involve:
+- Modifying the existing `index.html` to create a proper UI
+- Adding JavaScript functionality in the HTML file
+- Creating a new `server.py` file to serve the web interface
+- Maintaining all existing agent functionality
 
 ### Planned File Tree
 ```text
-<repo-root>/
-└─ index.html
+/workspace/project/
+├─ index.html
+├─ server.py
+├─ agent.py
+├─ main.py
+├─ run_demo.py
+├─ test_agent.py
+├─ openhands.py
+├─ setup.py
+├─ requirements.txt
+└─ README.md
 ```
 
 ## File-level Implementation Map
-- `index.html`: Contains complete HTML structure with embedded CSS for vertical and horizontal centering
+
+| Task | Files Modified |
+|------|----------------|
+| Create UI layout in index.html | index.html |
+| Add JavaScript functionality for UI interaction | index.html |
+| Create web server to serve UI | server.py |
+| Update documentation | README.md |
 
 ## Milestones
-1. Create basic HTML structure with body and text content
-2. Add CSS styling for centering using flexbox
-3. Validate that text is properly centered
-4. Verify browser compatibility
+
+1. **UI Design and Layout** - Create a responsive web interface with input fields and display areas
+2. **JavaScript Integration** - Implement frontend logic to communicate with backend agent
+3. **Web Server Setup** - Create a simple HTTP server to serve the UI
+4. **Integration Testing** - Verify that the UI properly interacts with the agent system
+5. **Documentation Updates** - Update README with instructions for using the UI
 
 ## Dependencies and Sequencing
-- None: This is a standalone static webpage with no external dependencies
-- Implementation sequence: HTML structure → CSS styling → validation
+
+- The UI depends on the existing agent functionality remaining intact
+- The web server needs to be started after the agent system is ready
+- All changes must maintain backward compatibility with existing CLI functionality
+- The UI should work alongside existing demo functionality

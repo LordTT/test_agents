@@ -48,4 +48,5 @@ class TestOpenHandsAgent(unittest.TestCase):
 
 
 if __name__ == '__main__':
+    # Run tests when script is executed directly
     unittest.main()
